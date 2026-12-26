@@ -1,28 +1,40 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: yt-dlp-webui-deployment
+  name: metube-deployment
   labels:
-    app: yt-dlp-webui
+    app: metube
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: yt-dlp-webui
+      app: metube
   template:
     metadata:
       labels:
-        app: yt-dlp-webui
+        app: metube
     spec:
       containers:
-      - name: yt-dlp-webui
-        image: marcobaobao/yt-dlp-webui:latest
+      - name: metube
+        image: ghcr.io/alexta69/metube:latest
         ports:
-        - containerPort: 3033
+        - containerPort: 8081
+        env:
+        # Optional: Match file ownership to your host/NAS user
+        - name: PUID
+          value: "1000"
+        - name: PGID
+          value: "1000"
+        # Optional: Separate state/queue data from your downloads folder
+        # - name: STATE_DIR
+        #   value: "/config/.metube"
+        # Optional: Pass custom yt-dlp options as a JSON string
+        # - name: YTDL_OPTIONS
+        #   value: '{"writesubtitles": true, "subtitleslangs": ["en"]}'
         volumeMounts:
         - name: downloads-volume
           mountPath: /downloads
-        # Optional: Mount a config file if needed
+        # Optional: Mount a config volume if using STATE_DIR or YTDL_OPTIONS_FILE
         # - name: config-volume
         #   mountPath: /config
       volumes:
@@ -31,5 +43,5 @@ spec:
             claimName: yt-dlp-pvc # Replace with your PVC name
         # Optional: Define config volume if needed
         # - name: config-volume
-        #   configMap:
-        #     name: yt-dlp-config # Replace with your ConfigMap name
+        #   persistentVolumeClaim:
+        #     claimName: metube-config-pvc # Replace with your PVC name
